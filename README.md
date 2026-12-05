@@ -1,61 +1,107 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Zoo App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikacja webowa dla ogrodu zoologicznego: sprzedaż biletów online, rezerwacje wizyt grupowych z przewodnikiem, płatności Stripe i bilety z kodem QR. Ma panel klienta oraz panel administratora do zarządzania zwierzętami, biletami, rezerwacjami, użytkownikami i transakcjami.
 
-## About Laravel
+Zbudowana w Laravel 12 (PHP 8.2) z widokami Blade.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<!-- Zrzuty ekranu: dodaj pliki do docs/screenshots/ i odkomentuj poniższe linie.
+![Strona główna](docs/screenshots/home.png)
+![Zakup biletów](docs/screenshots/tickets.png)
+![Panel administratora](docs/screenshots/admin.png)
+-->
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funkcje
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Dla odwiedzających**
+- Katalog zwierząt z podstronami szczegółów
+- Zakup biletów bez zakładania konta: wybór typów biletów, checkout, płatność Stripe
+- Bilety z kodem QR i e-mail z potwierdzeniem zamówienia
 
-## Learning Laravel
+**Dla zalogowanych klientów**
+- Rezerwacja wizyty na wybrany dzień, z opcją przewodnika
+- Automatyczne łączenie mniejszych grup w jedną grupę z przewodnikiem (do 20 osób) i przydział wolnego przewodnika
+- Panel klienta: rezerwacje (podgląd, anulowanie), bilety (podgląd, opłacenie, anulowanie), profil, zmiana hasła i avatara
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Dla administratora**
+- Dashboard
+- CRUD: zwierzęta, typy biletów, bilety, rezerwacje, użytkownicy
+- Oznaczanie biletów jako wykorzystanych (kontrola przy wejściu)
+- Podgląd transakcji
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Technologie
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Obszar | Użyte narzędzia |
+|---|---|
+| Backend | PHP 8.2, Laravel 12, Eloquent ORM |
+| Frontend | Blade, Bootstrap 5, Tailwind CSS 4, Vite, Toastify |
+| Baza danych | MySQL |
+| Płatności | Stripe Checkout + webhooki (`stripe/stripe-php`) |
+| Inne | `simplesoftwareio/simple-qrcode` (kody QR), Laravel Mail |
 
-## Laravel Sponsors
+## Architektura w skrócie
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- `app/Http/Controllers`: kontrolery podzielone na część publiczną, `User/` (panel klienta) i `Admin/` (panel administratora)
+- `app/Http/Requests`: walidacja danych w osobnych klasach Form Request
+- `app/Services`: logika biznesowa poza kontrolerami (`ReservationService`, `TicketService`); rezerwacje zapisywane w transakcji bazy danych
+- `app/Policies` i bramki `admin-access` / `user-access`: kontrola dostępu na podstawie roli użytkownika
+- `app/Mail`: e-maile z potwierdzeniem zamówienia i rezerwacji
+- `database/migrations`, `seeders`, `factories`: schemat bazy i dane testowe
 
-### Premium Partners
+## Uruchomienie lokalne
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development/)**
-- **[Active Logic](https://activelogic.com)**
+### Wymagania
 
-## Contributing
+- PHP 8.2+ i Composer
+- Node.js 18+ i npm
+- MySQL (np. z pakietu XAMPP)
+- [Stripe CLI](https://docs.stripe.com/stripe-cli) i konto testowe Stripe (do płatności)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Instalacja
 
-## Code of Conduct
+```bash
+git clone https://github.com/karolczyz/zoo-app.git
+cd zoo-app
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+composer install
+npm install
 
-## Security Vulnerabilities
+cp .env.example .env
+php artisan key:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+W pliku `.env` ustaw dane bazy (`DB_DATABASE=zoo_database`, `DB_USERNAME`, `DB_PASSWORD`) oraz klucze testowe Stripe (`STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`).
 
-## License
+```bash
+# utwórz bazę zoo_database w MySQL, a następnie:
+php artisan migrate --seed
+php artisan storage:link
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+npm run dev          # w osobnym terminalu
+php artisan serve    # aplikacja: http://localhost:8000
+```
+
+Webhooki Stripe w środowisku lokalnym:
+
+```bash
+stripe listen --forward-to http://localhost:8000/stripe/webhook
+```
+
+Wartość `whsec_...` wypisaną przez Stripe CLI wpisz do `STRIPE_WEBHOOK_SECRET`.
+
+### Szybki start z XAMPP
+
+Skrypty `start-app.sh` (Linux/macOS) i `start-app.bat` (Windows) tworzą bazę, instalują zależności, uruchamiają migracje z danymi testowymi, serwer i nasłuch webhooków Stripe.
+
+### Konto testowe
+
+Seeder tworzy administratora: `admin@admin.pl` / `admin` (tylko do użytku lokalnego) oraz 10 przykładowych klientów.
+
+## Testy
+
+```bash
+php artisan test
+```
+
+## Licencja
+
+MIT
